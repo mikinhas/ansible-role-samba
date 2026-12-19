@@ -1,0 +1,93 @@
+---
+# Packages and services
+samba_packages:
+  - samba
+samba_apt_cache_valid_time: 3600
+samba_services:
+  - smbd
+  - nmbd
+samba_config_path: /etc/samba/smb.conf
+
+# Unix group created by the role, used as default for users and shares
+samba_group: sambashare
+
+# Global configuration
+samba_workgroup: WORKGROUP
+samba_server_string: "Samba Server %h"
+samba_log_file: /var/log/samba/log.%m
+samba_max_log_size: 1000
+samba_log_level: 1
+samba_interfaces: []
+samba_bind_interfaces_only: false
+
+# Security
+samba_security: user
+samba_encrypt_passwords: true
+samba_passdb_backend: tdbsam
+
+# Protocols
+samba_server_min_protocol: SMB2
+samba_client_min_protocol: SMB2
+samba_client_max_protocol: SMB3
+
+# ACLs and attributes
+samba_vfs_objects:
+  - acl_xattr
+samba_map_acl_inherit: true
+samba_store_dos_attributes: true
+
+# Name resolution
+samba_disable_netbios: false
+samba_dns_proxy: false
+
+# Performance
+samba_socket_options: TCP_NODELAY
+
+# Locking
+samba_blocking_locks: true
+samba_kernel_oplocks: true
+samba_oplocks: true
+samba_level2_oplocks: true
+
+# Any other [global] parameter, as `name: value`
+samba_global_extra_options: {}
+#  hosts allow: 192.168.1.0/24
+
+# Defaults applied to every share that does not set the matching key
+# (`owner`, `group`, `mode` for the directory on disk; `browseable`,
+# `writable`, `guest_ok`, `create_mask`, `directory_mask` for the share).
+samba_share_default_owner: root
+samba_share_default_group: "{{ samba_group }}"
+# setgid, so new files keep the group of the directory
+samba_share_default_mode: "2770"
+samba_share_default_browseable: true
+samba_share_default_writable: false
+samba_share_default_guest_ok: false
+samba_share_default_create_mask: "0755"
+samba_share_default_directory_mask: "0755"
+
+# Shares
+# `force_group` with group-writable masks makes every file written through the
+# share editable by all members of the group, whoever created it.
+# Optional keys: comment, valid_users, force_user, force_group, read_only,
+# and extra_options (any other share parameter, as `name: value`).
+samba_shares:
+  - name: shared
+    path: /srv/samba/shared
+    browseable: true
+    writable: true
+    guest_ok: false
+    valid_users: "@{{ samba_group }}"
+    force_group: "{{ samba_group }}"
+    create_mask: "0660"
+    directory_mask: "2770"
+
+# Users
+# Each user is created as a unix account and registered in the samba password
+# database. The samba password is only set when the user is not registered
+# yet, unless `update_password: true` is set (which reports a change each run).
+samba_users: []
+#  - name: username
+#    password: userpassword
+#    groups: sambashare
+#    update_password: false

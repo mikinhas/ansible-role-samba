@@ -1,0 +1,26 @@
+---
+- name: Converge
+  hosts: all
+  gather_facts: true
+  vars:
+    samba_users:
+      - name: molecule-test
+        password: molecule-password
+        groups: sambashare
+    samba_global_extra_options:
+      deadtime: 15
+    samba_shares:
+      - name: shared
+        path: /srv/samba/shared
+        browseable: yes
+        writable: yes
+        guest_ok: no
+        valid_users: "@sambashare"
+        force_group: sambashare
+        create_mask: "0660"
+        directory_mask: "2770"
+        comment: Molecule test share
+        extra_options:
+          hide dot files: "yes"
+  roles:
+    - ansible-role-samba

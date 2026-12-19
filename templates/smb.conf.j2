@@ -1,0 +1,70 @@
+{% macro yesno(value) %}{{ 'yes' if value | bool else 'no' }}{% endmacro %}
+# Fichier généré par Ansible. Ne pas modifier manuellement.
+
+[global]
+   workgroup = {{ samba_workgroup }}
+   server string = {{ samba_server_string }}
+   log file = {{ samba_log_file }}
+   max log size = {{ samba_max_log_size }}
+   log level = {{ samba_log_level }}
+
+   security = {{ samba_security }}
+   encrypt passwords = {{ yesno(samba_encrypt_passwords) }}
+   passdb backend = {{ samba_passdb_backend }}
+
+{% if samba_interfaces | length > 0 %}
+   interfaces = {{ samba_interfaces | join(' ') }}
+   bind interfaces only = {{ yesno(samba_bind_interfaces_only) }}
+
+{% endif %}
+   server min protocol = {{ samba_server_min_protocol }}
+   client min protocol = {{ samba_client_min_protocol }}
+   client max protocol = {{ samba_client_max_protocol }}
+
+{% if samba_vfs_objects | length > 0 %}
+   vfs objects = {{ samba_vfs_objects | join(' ') }}
+{% endif %}
+   map acl inherit = {{ yesno(samba_map_acl_inherit) }}
+   store dos attributes = {{ yesno(samba_store_dos_attributes) }}
+
+   disable netbios = {{ yesno(samba_disable_netbios) }}
+   dns proxy = {{ yesno(samba_dns_proxy) }}
+
+   socket options = {{ samba_socket_options }}
+
+   blocking locks = {{ yesno(samba_blocking_locks) }}
+   kernel oplocks = {{ yesno(samba_kernel_oplocks) }}
+   oplocks = {{ yesno(samba_oplocks) }}
+   level2 oplocks = {{ yesno(samba_level2_oplocks) }}
+{% for name, value in samba_global_extra_options.items() %}
+   {{ name }} = {{ value }}
+{% endfor %}
+
+{% for share in samba_shares %}
+[{{ share.name }}]
+   path = {{ share.path }}
+   browseable = {{ yesno(share.browseable | default(samba_share_default_browseable)) }}
+   writable = {{ yesno(share.writable | default(samba_share_default_writable)) }}
+   guest ok = {{ yesno(share.guest_ok | default(samba_share_default_guest_ok)) }}
+   create mask = {{ share.create_mask | default(samba_share_default_create_mask) }}
+   directory mask = {{ share.directory_mask | default(samba_share_default_directory_mask) }}
+{% if share.valid_users is defined %}
+   valid users = {{ share.valid_users }}
+{% endif %}
+{% if share.force_user is defined %}
+   force user = {{ share.force_user }}
+{% endif %}
+{% if share.force_group is defined %}
+   force group = {{ share.force_group }}
+{% endif %}
+{% if share.comment is defined %}
+   comment = {{ share.comment }}
+{% endif %}
+{% if share.read_only is defined %}
+   read only = {{ yesno(share.read_only) }}
+{% endif %}
+{% for name, value in (share.extra_options | default({})).items() %}
+   {{ name }} = {{ value }}
+{% endfor %}
+
+{% endfor %}

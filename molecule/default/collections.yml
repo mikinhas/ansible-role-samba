@@ -1,0 +1,4 @@
+---
+collections:
+  - name: community.vagrant
+    version: ">=1.0.1"

@@ -1,0 +1,24 @@
+---
+galaxy_info:
+  role_name: samba
+  namespace: mikinhas
+  author: Michael MACHADO
+  description: Install and configure a Samba file server on Debian and Ubuntu (shares, users, passwords)
+  license: "MIT"
+  min_ansible_version: "2.16"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - noble
+        - resolute
+    - name: Debian
+      versions:
+        - trixie
+  galaxy_tags:
+    - samba
+    - smb
+    - cifs
+    - fileserver
+    - ubuntu
+    - debian
+dependencies: []
